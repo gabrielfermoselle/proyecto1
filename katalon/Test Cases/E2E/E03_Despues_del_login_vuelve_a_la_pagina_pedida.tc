@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Sin sesión, una página privada pide el login y, después de entrar, vuelve a esa página.</description>
+   <name>E03_Despues_del_login_vuelve_a_la_pagina_pedida</name>
+   <tag>e2e</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>e4e5c517-538b-400d-a731-c9d4fb71fdbe</testCaseGuid>
+</TestCaseEntity>

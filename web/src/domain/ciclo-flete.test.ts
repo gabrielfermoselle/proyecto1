@@ -59,18 +59,24 @@ describe("validarTransicion: quién mueve cada etapa", () => {
   const permitida = (d: EtapaCiclo, h: EtapaCiclo, a: Actor) =>
     PERMITIDAS.some(([pd, ph, actores]) => pd === d && ph === h && actores.includes(a));
 
-  for (const desde of TODAS) {
-    for (const hacia of TODAS) {
-      for (const actor of ACTORES) {
-        // CARGANDO → CANCELADO depende del inventario: tiene su propio test.
-        if (desde === "CARGANDO" && hacia === "CANCELADO") continue;
-        const esperado = permitida(desde, hacia, actor);
-        it(`${desde} → ${hacia} por ${actor}: ${esperado ? "sí" : "no"}`, () => {
-          expect(validarTransicion(desde, hacia, actor, TODO_LISTO).ok).toBe(esperado);
-        });
+  // Un solo test para los 198 pares: si alguno no coincide, el error los lista a todos.
+  // Incluye que CERRADO y CANCELADO no tienen salida (no figuran como origen en la tabla).
+  it("solo se permiten los cambios de la tabla, y solo para su actor", () => {
+    const distintos: string[] = [];
+    for (const desde of TODAS) {
+      for (const hacia of TODAS) {
+        for (const actor of ACTORES) {
+          // CARGANDO → CANCELADO depende del inventario: tiene su propio test.
+          if (desde === "CARGANDO" && hacia === "CANCELADO") continue;
+          const esperado = permitida(desde, hacia, actor);
+          if (validarTransicion(desde, hacia, actor, TODO_LISTO).ok !== esperado) {
+            distintos.push(`${desde} → ${hacia} por ${actor}: se esperaba ${esperado ? "sí" : "no"}`);
+          }
+        }
       }
     }
-  }
+    expect(distintos).toEqual([]);
+  });
 
   it("explica por qué no, distinguiendo etapa imposible de actor equivocado", () => {
     expect(validarTransicion("CONFIRMADO", "EN_TRASLADO", "FLETERO", TODO_LISTO)).toEqual({
@@ -81,15 +87,6 @@ describe("validarTransicion: quién mueve cada etapa", () => {
       ok: false,
       motivo: "Ese cambio de estado no te corresponde.",
     });
-  });
-
-  it("los estados finales no tienen salida", () => {
-    for (const hacia of TODAS) {
-      for (const actor of ACTORES) {
-        expect(validarTransicion("CERRADO", hacia, actor, TODO_LISTO).ok).toBe(false);
-        expect(validarTransicion("CANCELADO", hacia, actor, TODO_LISTO).ok).toBe(false);
-      }
-    }
   });
 });
 

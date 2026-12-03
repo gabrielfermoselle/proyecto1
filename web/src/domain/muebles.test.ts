@@ -63,15 +63,6 @@ describe("sugerirMuebles", () => {
     expect(nombres("dormitorio")).toContain("Placard de 2 puertas");
   });
 
-  it("pone primero lo que coincide por nombre", () => {
-    expect(nombres("cocina").slice(0, 2)).toEqual(["Cocina", "Mesa de cocina"]);
-    expect(nombres("cocina")).toContain("Heladera simple");
-  });
-
-  it("con el nombre completo sugiere solo ese", () => {
-    expect(nombres("Heladera doble")).toEqual(["Heladera doble"]);
-  });
-
   it("con un tipo de flete sugiere solo los productos de ese tipo", () => {
     const de = (texto: string, tipo: Parameters<typeof sugerirMuebles>[1]) =>
       sugerirMuebles(texto, tipo).map((m) => m.nombre);

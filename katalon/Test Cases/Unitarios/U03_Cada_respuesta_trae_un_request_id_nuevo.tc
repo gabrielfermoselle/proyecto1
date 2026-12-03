@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Páginas y API devuelven un x-request-id (UUID) distinto en cada respuesta, para rastrear los logs.</description>
+   <name>U03_Cada_respuesta_trae_un_request_id_nuevo</name>
+   <tag>unitarios</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>3dbdee17-e4bd-4555-8da2-3f513b9d831c</testCaseGuid>
+</TestCaseEntity>

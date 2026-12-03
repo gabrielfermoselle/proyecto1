@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Alta de un fletero: después del registro lo lleva a configurar su perfil (onboarding).</description>
+   <name>E02_Un_fletero_se_registra_y_arranca_el_onboarding</name>
+   <tag>e2e</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>442bf484-56c0-4fc6-bc3b-87666854ac83</testCaseGuid>
+</TestCaseEntity>

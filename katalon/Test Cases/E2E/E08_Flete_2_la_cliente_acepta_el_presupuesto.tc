@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Ciclo del flete, paso 2: Florencia recibe el presupuesto (todavía sin chat), lo acepta y se crea el flete para los dos. El chat se abre recién cuando acepta. El fletero ve el flete confirmado y, ahora sí, cómo llegar a la dirección exacta.</description>
+   <name>E08_Flete_2_la_cliente_acepta_el_presupuesto</name>
+   <tag>e2e</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>1f25ccc5-cbfd-412d-8592-2456c1528873</testCaseGuid>
+</TestCaseEntity>

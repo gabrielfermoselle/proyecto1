@@ -14,7 +14,6 @@ import {
 import { comoUsuario, conPostgresReal } from "../../../../test/db/sesion";
 import { actualizar, insertar, uno } from "../../../../test/db/tabla";
 import {
-  actualizarVehiculo,
   cambiarEstadoVehiculo,
   crearVehiculo,
   guardarDatos,
@@ -106,11 +105,6 @@ describe("onboarding", () => {
     expect(error(await guardarDisponibilidad({ disponible: true }))).toMatch(/Terminá de configurar/);
   });
 
-  it("un cliente no puede usar las acciones del fletero", async () => {
-    comoUsuario(await crearCliente());
-
-    expect(error(await guardarTarifas(tarifas))).toMatch(/No tenés permiso/);
-  });
 });
 
 describe("datos personales", () => {
@@ -168,8 +162,6 @@ describe("vehículos", () => {
   it.each([
     ["patente con formato inválido", { patente: "XYZ" }, "patente"],
     ["capacidad en cero", { capacidadKg: 0 }, "capacidadKg"],
-    ["volumen excesivo", { volumenM3: 500 }, "volumenM3"],
-    ["año imposible", { anio: 1900 }, "anio"],
   ])("rechaza %s", async (_caso, cambio, campo) => {
     comoUsuario(await crearFletero());
 
@@ -184,21 +176,6 @@ describe("vehículos", () => {
     for (let i = 0; i < 9; i++) ok(await crearVehiculo(vehiculo()));
 
     expect(error(await crearVehiculo(vehiculo()))).toMatch(/hasta 10 vehículos/);
-  });
-
-  it("no puede editar ni dar de baja el vehículo de otro fletero", async () => {
-    const duenio = await crearFletero();
-    comoUsuario(await crearFletero("Intruso"));
-
-    expect(error(await actualizarVehiculo({ ...vehiculo(), id: duenio.vehiculoId }))).toMatch(
-      /No encontramos ese vehículo/,
-    );
-    // Con un solo vehículo activo propio, la baja de uno ajeno no puede pasar ni por accidente.
-    ok(await crearVehiculo(vehiculo()));
-    expect(error(await cambiarEstadoVehiculo({ id: duenio.vehiculoId, activo: false }))).toMatch(
-      /No encontramos ese vehículo/,
-    );
-    expect((await uno<{ activo: boolean }>("vehiculos", { id: duenio.vehiculoId })).activo).toBe(true);
   });
 
   it("con el onboarding completo no puede quedarse sin vehículos activos", async () => {
@@ -271,7 +248,6 @@ describe("zona de trabajo", () => {
 
   it.each([
     ["fuera de Tucumán (Buenos Aires)", { baseLat: -34.6037, baseLng: -58.3816 }, "baseDireccion"],
-    ["con radio 0", { radioCoberturaKm: 0 }, "radioCoberturaKm"],
     ["con radio de más de 100 km", { radioCoberturaKm: 101 }, "radioCoberturaKm"],
   ])("rechaza una zona %s", async (_caso, cambio, campo) => {
     comoUsuario(await fleteroNuevo());

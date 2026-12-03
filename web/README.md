@@ -24,10 +24,11 @@ se imprime al final del seed.
 | ------------------------------- | ----------------------------------------------------------------- |
 | `npm run typecheck`             | `tsc` con `strict`, `noUncheckedIndexedAccess` y `exactOptional…` |
 | `npm run lint`                  | ESLint (el dominio no puede importar Prisma, Next ni `lib/`)      |
-| `npm test`                      | Todos los tests: unitarios y de integración con base real         |
-| `npx vitest run --project unit` | Solo los unitarios (dominio, SQL con PGlite)                      |
-| `npx vitest run --project db`   | Acciones con Prisma contra PGlite + PostGIS por TCP               |
-| `npm run test:e2e`              | e2e con Playwright: la app real con el seed, escritorio y móvil   |
+| `npm test`                      | Todos los tests de Vitest: unitarios y de integración             |
+| `npm run test:unit`             | Solo los unitarios (dominio, SQL con PGlite), sin base            |
+| `npm run test:ui`               | Los unitarios en el navegador, con la interfaz de Vitest          |
+| `npx vitest run --project db`   | Server Actions contra Postgres + PostgREST (ver más abajo)        |
+| `npm run e2e:servidor`          | App con el seed de demo en :3000 para los e2e de Katalon          |
 | `npm run db:migrate`            | Crea una migración nueva en desarrollo                            |
 | `npm run db:studio`             | Prisma Studio                                                     |
 
@@ -63,14 +64,18 @@ src/app/           rutas: (auth), cliente/, fletero/, admin/, panel/
 - **Mantenimiento diario** (`features/mantenimiento`, cron en el `vercel.json` de la raíz): vence solicitudes,
   avisa por fletes demorados, borra fotos abandonadas (cada subida firmada queda registrada como
   pendiente hasta que se adjunta) y limpia el limitador.
-- **Tests de integración** (`*.db.test.ts`): `test/db/global-setup.ts` levanta PGlite + PostGIS con
-  todas las migraciones y lo expone por TCP; la sesión de NextAuth se simula en `test/db/sesion.ts`.
-  Con `TEST_DATABASE_URL` (una base local cuyo nombre incluya `test`) corren contra un Postgres real,
-  como en el CI: así también corren los tests de concurrencia, que PGlite no reproduce.
+- **Tests de integración** (`*.db.test.ts`): corren contra el Postgres + PostgREST de
+  `test/e2e/docker-compose.yml` (los mismos servicios que el CI), con `TEST_DATABASE_URL`,
+  `POSTGREST_URL` y `PGRST_JWT_SECRET` como en `.github/workflows/web.yml`. La sesión de NextAuth se
+  simula en `test/db/sesion.ts`.
   `src/lib/autorizacion.db.test.ts` prueba cada Server Action sin sesión, con cada rol prohibido y
   sobre recursos ajenos; una acción nueva que no se sume ahí hace fallar la suite.
-- **e2e** (`e2e/`): Playwright levanta `test/e2e/servidor.ts` (PGlite + seed de demo + Next) y
-  recorre el ciclo completo de un flete con dos navegadores, el acceso por rol, el registro y la
-  accesibilidad con axe (WCAG 2.1 AA). La primera vez: `npx playwright install chromium`.
-- **CI** (`.github/workflows/web.yml`): lint, tipos y unitarios; integración contra PostGIS; e2e
-  sobre el build de producción.
+- **e2e y unitarios cortos con Katalon** (`../katalon`): 10 chequeos cortos de API e interfaz y 10
+  recorridos completos (registro, acceso por rol, buscador y el ciclo del flete) contra la app
+  levantada con `npm run e2e:servidor`. Cómo abrirlos, correrlos y ver los reportes:
+  [`katalon/README.md`](../katalon/README.md).
+- **Windows**: si Vitest falla en todos los archivos con `Cannot read properties of undefined
+  (reading 'config')`, la terminal abrió la carpeta como `c:\` (en minúscula, pasa en VS Code).
+  Hacer `cd C:\Work\Final\web` (con mayúscula) y volver a correrlo.
+- **CI** (`.github/workflows/web.yml`): lint, tipos y unitarios; integración contra PostGIS. Los e2e
+  de Katalon se corren desde Katalon Studio.

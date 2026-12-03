@@ -1,0 +1,13 @@
+# Lo genera Katalon Studio al abrir o ejecutar el proyecto.
+/.gradle
+/bin
+/Libs
+/.settings
+/Reports
+/Drivers
+/Plugins/*.jar
+.classpath
+.project
+/.cache
+/settings/internal
+/console.properties

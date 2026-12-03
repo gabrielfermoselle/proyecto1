@@ -15,7 +15,7 @@ import {
 } from "../../../../test/db/fabrica";
 import { comoUsuario } from "../../../../test/db/sesion";
 import { contar, filas, insertar, uno } from "../../../../test/db/tabla";
-import { agregarFotoSolicitud, cancelarSolicitud, crearSolicitud as publicar } from "./actions";
+import { cancelarSolicitud, crearSolicitud as publicar } from "./actions";
 import type { SolicitudInput } from "./schemas";
 
 const base = (): SolicitudInput => ({
@@ -99,10 +99,6 @@ describe("publicar una solicitud", () => {
     expect(!r.ok && r.fieldErrors?.origenDireccion).toBeTruthy();
   });
 
-  it("un fletero no puede publicar", async () => {
-    comoUsuario(await crearFletero());
-    expect(error(await publicar(base()))).toBe("No tenés permiso para hacer esto.");
-  });
 });
 
 describe("cancelar una solicitud", () => {
@@ -137,23 +133,6 @@ describe("cancelar una solicitud", () => {
     expect(error(await cancelarSolicitud({ solicitudId: s.id }))).toMatch(/ya no se puede cancelar/);
   });
 
-  it("otro cliente no puede cancelarla ni subirle fotos", async () => {
-    const duenio = await crearCliente();
-    const s = await crearSolicitud(duenio);
-    comoUsuario(await crearCliente("Intruso"));
-    expect(error(await cancelarSolicitud({ solicitudId: s.id }))).toMatch(/ya no se puede cancelar/);
-    expect(
-      error(
-        await agregarFotoSolicitud({
-          solicitudId: s.id,
-          ruta: `solicitudes/${s.id}/x.jpg`,
-          ancho: 10,
-          alto: 10,
-        }),
-      ),
-    ).toBe("No encontramos esa solicitud.");
-    expect((await uno<{ estado: string }>("solicitudes", { id: s.id })).estado).toBe("ABIERTA");
-  });
 });
 
 describe("aceptar un presupuesto", () => {

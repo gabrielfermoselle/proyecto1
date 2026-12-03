@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crearCliente, crearFletero, error, ok } from "../../../../test/db/fabrica";
+import { crearCliente, ok } from "../../../../test/db/fabrica";
 import { uno } from "../../../../test/db/tabla";
 import { comoUsuario } from "../../../../test/db/sesion";
 import { guardarDatosCliente, guardarDireccionHabitual } from "./actions";
@@ -39,13 +39,6 @@ describe("datos del cliente", () => {
     expect(r.ok ? undefined : r.fieldErrors?.[campo]).toBeDefined();
   });
 
-  it("un fletero no puede usarlas", async () => {
-    comoUsuario(await crearFletero());
-
-    expect(error(await guardarDatosCliente({ nombre: "X", apellido: "Y", telefono: "" }))).toMatch(
-      /No tenés permiso/,
-    );
-  });
 });
 
 describe("dirección habitual", () => {

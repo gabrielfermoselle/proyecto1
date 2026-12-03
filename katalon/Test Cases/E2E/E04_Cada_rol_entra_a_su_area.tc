@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Cliente, fletero y admin: /panel lleva a su área y las áreas de otros roles lo devuelven a la suya.</description>
+   <name>E04_Cada_rol_entra_a_su_area</name>
+   <tag>e2e</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>26ca66c9-9624-48b5-a9da-6b84746a5ce1</testCaseGuid>
+</TestCaseEntity>

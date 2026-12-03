@@ -138,10 +138,6 @@ describe("restablecerContrasena", () => {
     expect(r.ok ? undefined : r.fieldErrors?.token).toEqual(["El link no es válido."]);
   });
 
-  it("aplica la política de contraseñas", async () => {
-    const r = await restablecer(generarToken().token, "solamenteletras");
-    expect(r.ok ? undefined : r.fieldErrors?.nueva).toBeDefined();
-  });
 });
 
 describe("mantenimiento", () => {

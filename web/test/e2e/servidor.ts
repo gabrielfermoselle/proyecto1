@@ -1,9 +1,11 @@
-// Servidor de los e2e: Postgres de prueba + PostgREST, el seed de demo y Next.
-// Lo arranca Playwright. Con E2E_PROD=1 usa `next start` sobre un build previo (CI).
+// Servidor de los e2e de Katalon (../katalon): Postgres de prueba + PostgREST, el seed de demo y Next.
+// Se arranca con `npm run e2e:servidor` después de `docker compose -f test/e2e/docker-compose.yml up -d`.
+// Cada arranque BORRA la base de prueba y vuelve a cargar el seed. Con E2E_PROD=1 usa `next start`
+// sobre un build previo.
 import { spawn, type SpawnOptions } from "node:child_process";
 import { rmSync } from "node:fs";
 import { publicarSupabaseDePrueba } from "../db/puente-supabase";
-import { aplicarSql } from "../db/sql";
+import { aplicarSql, vaciarBase } from "../db/sql";
 import { ARCHIVO_CORREOS } from "./correos";
 
 const argPuerto = process.argv.indexOf("--puerto");
@@ -23,9 +25,26 @@ function esperar(hijo: ReturnType<typeof npx>): Promise<void> {
 }
 
 async function main() {
-  const url = process.env.TEST_DATABASE_URL;
-  if (!url || !process.env.POSTGREST_URL) {
-    throw new Error("Los e2e necesitan TEST_DATABASE_URL y POSTGREST_URL.");
+  // Por defecto, los servicios de test/e2e/docker-compose.yml (los mismos que usa el CI).
+  const url = process.env.TEST_DATABASE_URL || "postgresql://postgres:postgres@localhost:5432/fletes_test";
+  process.env.POSTGREST_URL ||= "http://127.0.0.1:3001";
+  const { hostname, pathname } = new URL(url);
+  if (!["localhost", "127.0.0.1"].includes(hostname) || !/test/i.test(pathname)) {
+    throw new Error(`TEST_DATABASE_URL tiene que ser una base local cuyo nombre incluya "test": se borra entera.`);
+  }
+  try {
+    await vaciarBase(url);
+  } catch (e) {
+    if ((e as { code?: string }).code === "ECONNREFUSED") {
+      console.error(
+        `\nNo hay un Postgres escuchando en ${hostname}:${new URL(url).port || 5432}.\n` +
+          "Levantá primero la base de prueba (necesita Docker Desktop abierto):\n" +
+          "  docker compose -f test/e2e/docker-compose.yml up -d\n" +
+          "y después volvé a correr npm run e2e:servidor.\n",
+      );
+      process.exit(1);
+    }
+    throw e;
   }
   await aplicarSql(url);
   await publicarSupabaseDePrueba(url);

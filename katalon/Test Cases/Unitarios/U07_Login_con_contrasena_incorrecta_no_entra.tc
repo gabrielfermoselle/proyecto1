@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Con la contraseña incorrecta, el login muestra el error y no entra.</description>
+   <name>U07_Login_con_contrasena_incorrecta_no_entra</name>
+   <tag>unitarios</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>01145360-95f6-448f-8b02-f1c1fba5a363</testCaseGuid>
+</TestCaseEntity>

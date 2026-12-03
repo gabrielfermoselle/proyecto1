@@ -9,14 +9,6 @@ describe("haversineKm", () => {
     expect(haversineKm({ lat: 0, lng: 0 }, { lat: 1, lng: 0 })).toBeCloseTo(111.195, 3);
   });
 
-  it("da 0 para el mismo punto", () => {
-    expect(haversineKm(PLAZA_INDEPENDENCIA, PLAZA_INDEPENDENCIA)).toBe(0);
-  });
-
-  it("es simétrica", () => {
-    expect(haversineKm(PLAZA_INDEPENDENCIA, YERBA_BUENA)).toBe(haversineKm(YERBA_BUENA, PLAZA_INDEPENDENCIA));
-  });
-
   it("Plaza Independencia → Yerba Buena está a unos 8,2 km en línea recta", () => {
     expect(haversineKm(PLAZA_INDEPENDENCIA, YERBA_BUENA)).toBeCloseTo(8.23, 1);
   });

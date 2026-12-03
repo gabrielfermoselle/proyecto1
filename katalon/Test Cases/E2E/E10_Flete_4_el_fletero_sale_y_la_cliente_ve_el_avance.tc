@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Ciclo del flete, paso 4: el fletero sale a buscar la carga (con confirmación) y la cliente ve la nueva etapa.</description>
+   <name>E10_Flete_4_el_fletero_sale_y_la_cliente_ve_el_avance</name>
+   <tag>e2e</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>72b2535d-e462-49c8-bd32-cdb0237dbc96</testCaseGuid>
+</TestCaseEntity>
