@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>El registro avisa cuando las dos contraseñas no coinciden, sin crear la cuenta.</description>
+   <name>U09_Registro_rechaza_contrasenas_distintas</name>
+   <tag>unitarios</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>01963f7b-36a1-4709-a185-cbc8da929e31</testCaseGuid>
+</TestCaseEntity>

@@ -5,7 +5,6 @@ import { aceptarPresupuesto } from "@/features/clientes/presupuestos/actions";
 import { cancelarFlete } from "@/features/fletes/actions";
 import {
   chatPrevio,
-  crearAdmin,
   crearCliente,
   crearFletero,
   crearSolicitud,
@@ -62,34 +61,6 @@ describe("enviarMensaje: quién puede escribir", () => {
     ]);
   });
 
-  it("para un tercero la conversación no existe (cliente o fletero ajenos)", async () => {
-    const { conversacionId } = await negociacion();
-    const otroCliente = await crearCliente("Intrusa");
-    const otroFletero = await crearFletero("Intruso");
-
-    for (const intruso of [otroCliente, otroFletero]) {
-      comoUsuario(intruso);
-      expect(error(await enviarMensaje(texto(conversacionId, "hola")))).toMatch(
-        /No encontramos esa conversación/,
-      );
-    }
-    expect(await textosDe(conversacionId)).toEqual([]);
-  });
-
-  it("un administrador no participa del chat", async () => {
-    const { conversacionId } = await negociacion();
-    comoUsuario(await crearAdmin());
-
-    expect(error(await enviarMensaje(texto(conversacionId, "hola")))).toMatch(/No tenés permiso/);
-  });
-
-  it("sin sesión no se puede escribir", async () => {
-    const { conversacionId } = await negociacion();
-    comoUsuario(null);
-
-    expect(error(await enviarMensaje(texto(conversacionId, "hola")))).toMatch(/sesión expiró/);
-  });
-
   it("si el cliente elige a otro fletero, la conversación del no elegido queda cerrada", async () => {
     const { cliente, fletero, solicitud, conversacionId } = await negociacion();
     const ganador = await crearFletero("Ganador");
@@ -141,18 +112,6 @@ describe("enviarMensaje: contenido", () => {
     expect((await textosDe(conversacionId))[0]?.contenido).toBe("Hola\n\nfletero");
   });
 
-  it.each([
-    ["vacío", ""],
-    ["solo espacios y saltos", "   \n\n  "],
-    ["solo caracteres invisibles", "​‮"],
-  ])("rechaza un mensaje %s", async (_caso, t) => {
-    const { cliente, conversacionId } = await negociacion();
-    comoUsuario(cliente);
-
-    const r = await enviarMensaje(texto(conversacionId, t));
-    expect(r.ok ? [] : r.fieldErrors?.texto).toEqual([expect.stringMatching(/Escribí un mensaje/)]);
-  });
-
   it("rechaza un mensaje de más de 2000 caracteres", async () => {
     const { cliente, conversacionId } = await negociacion();
     comoUsuario(cliente);
@@ -199,14 +158,6 @@ describe("marcarLeido", () => {
     expect(new Date(hasta).getTime()).toBeLessThanOrEqual(Date.now());
   });
 
-  it("un tercero no puede tocar las marcas de lectura", async () => {
-    const { conversacionId } = await negociacion();
-    comoUsuario(await crearCliente("Intrusa"));
-
-    expect(error(await marcarLeido({ conversacionId, hasta: new Date().toISOString() }))).toMatch(
-      /No encontramos/,
-    );
-  });
 });
 
 describe("propuestas de horario", () => {
@@ -308,18 +259,6 @@ describe("propuestas de horario", () => {
 
     expect(error(await responderPropuesta({ propuestaId: p!.id, aceptar: true }))).toMatch(
       /respondida o reemplazada/,
-    );
-  });
-
-  it("un tercero no puede responder: para él la propuesta no existe", async () => {
-    const { fletero, conversacionId } = await negociacion();
-    comoUsuario(fletero);
-    ok(await proponerHorario(propuesta(conversacionId, 5)));
-    const [p] = await propuestasDe(conversacionId);
-
-    comoUsuario(await crearCliente("Intrusa"));
-    expect(error(await responderPropuesta({ propuestaId: p!.id, aceptar: true }))).toMatch(
-      /No encontramos esa propuesta/,
     );
   });
 

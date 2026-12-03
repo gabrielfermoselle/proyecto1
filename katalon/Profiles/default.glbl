@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalVariableEntities>
+   <description>App local levantada con el seed de demo (npm run e2e:servidor en web/).</description>
+   <name>default</name>
+   <tag></tag>
+   <defaultProfile>true</defaultProfile>
+   <GlobalVariableEntity>
+      <description>Dirección de la app, sin la barra final.</description>
+      <initValue>'http://localhost:3000'</initValue>
+      <name>baseUrl</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Contraseña de todas las cuentas del seed de demo.</description>
+      <initValue>'Demo1234'</initValue>
+      <name>claveDemo</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Pedido del seed que recorre el ciclo del flete (E07 a E10).</description>
+      <initValue>'Bicicleta y caja de herramientas'</initValue>
+      <name>solicitudDemo</name>
+   </GlobalVariableEntity>
+</GlobalVariableEntities>

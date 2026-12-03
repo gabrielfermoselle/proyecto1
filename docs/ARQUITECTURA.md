@@ -39,7 +39,7 @@ relativas a esa carpeta.
 | Geocodificación | **Photon** (komoot, datos OSM) | Admite autocompletar mientras se escribe y se puede limitar a la provincia. |
 | UI | **Tailwind CSS** + componentes **shadcn/ui** (Radix) + **lucide-react** | Componentes accesibles que quedan dentro del repo y se pueden modificar. |
 | PDF | **@react-pdf/renderer** | Comprobante del flete generado en el servidor. |
-| Tests | **Vitest**, **PGlite + PostGIS**, **Playwright** + **axe** | Unitarios, integración con una base real y recorridos end-to-end con chequeo de accesibilidad. |
+| Tests | **Vitest**, **PGlite + PostGIS**, **Katalon Studio** | Unitarios e integración con una base real (Vitest); chequeos cortos y recorridos end-to-end desde el navegador (Katalon). |
 | Hosting | **Vercel** (app + cron) + **Supabase** (base, Realtime y Storage, región São Paulo) | Planes gratuitos suficientes para el proyecto, y deploy automático desde GitHub. |
 
 ---
@@ -200,7 +200,7 @@ web/
 │   └── middleware.ts                id de request en todas las rutas y primera barrera por rol (Edge)
 │
 ├── test/                            infraestructura de tests (PGlite, sesión simulada, servidor e2e)
-├── e2e/                             recorridos Playwright (registro, flete, buscador, contraseñas, a11y…)
+├── (../katalon/)                    e2e y unitarios cortos de Katalon Studio (ver katalon/README.md)
 ├── .env.example                     variables necesarias (ver sección 7)
 └── DEPLOY.md                        guía de puesta en producción
 ```
@@ -723,13 +723,17 @@ TypeScript `strict` + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`,
 
 | Nivel | Herramienta | Qué cubre | Comando |
 |---|---|---|---|
-| Unitario | Vitest | `domain/` completo (ciclo del flete, precio, geo, compatibilidad, chat, fechas, roles, sesión), SQL del feed y del buscador contra PGlite + PostGIS, parámetros de URL, logger y componentes de UI | `npx vitest run --project unit` |
-| Integración | Vitest + **PGlite + PostGIS** (o Postgres real con `TEST_DATABASE_URL`) | Server Actions contra una base con todas las migraciones: auth (registro, login, cambio y recuperación de contraseña), perfiles, buscador, solicitudes, presupuestos, **concurrencia de aceptación**, fletes, chat, admin, mantenimiento, correo, **matriz de autorización** | `npx vitest run --project db` |
-| End-to-end | Playwright + axe | Ciclo completo de un flete con dos navegadores, buscador, cambio y recuperación de contraseña (con el link del email), registro, acceso por rol, `x-request-id` y **accesibilidad WCAG 2.1 AA**, en escritorio y móvil (Pixel 7) | `npm run test:e2e` |
-
-Estado al cierre del sprint 8: **394 unitarios, 241 de integración (30 solo corren con Postgres
-real, en CI) y 116 e2e en verde**.
+| Unitario | Vitest | `domain/` completo (ciclo del flete, precio, geo, compatibilidad, chat, fechas, roles, sesión), SQL del feed, del buscador y de la bandeja contra PGlite + PostGIS, parámetros de URL, logger y componentes de UI | `npm run test:unit` · `npm run test:ui` |
+| Integración | Vitest + Postgres/PostGIS + PostgREST | Server Actions contra una base con todas las migraciones: auth (registro, login, cambio y recuperación de contraseña), perfiles, buscador, solicitudes, presupuestos, **concurrencia de aceptación**, fletes, chat, admin, mantenimiento, correo, **matriz de autorización** | `npx vitest run --project db` |
+| Unitario corto (caja negra) | **Katalon Studio** | Un chequeo por caso desde afuera: API privadas sin sesión, cron sin secreto, `x-request-id`, redirección al login, 404, validaciones del login, del registro y del pedido nuevo | Suite `Unitarios` en `katalon/` |
+| End-to-end | **Katalon Studio** (Chrome) | Registro de cliente y fletero, vuelta a la página pedida, acceso por rol, cerrar sesión, buscador con precio estimado y el ciclo del flete (presupuesto → aceptación → chat → primera etapa) | Suite `E2E` en `katalon/` |
 | Estático | `tsc`, ESLint | Tipos y reglas de capas | `npm run typecheck` · `npm run lint` |
+
+Cada regla se prueba en un solo nivel: la autorización de cada Server Action está en la matriz
+(`autorizacion.db.test.ts`) y no se repite en los tests de cada feature; la tabla completa de
+transiciones del flete es un solo test que lista los pares que no coinciden. Estado actual:
+**206 unitarios de Vitest, los de integración (corren en el CI) y 20 casos de Katalon (10 + 10)**.
+Cómo correr y ver los de Katalon: [`katalon/README.md`](../katalon/README.md).
 
 ### Integración continua (`.github/workflows/web.yml`)
 
@@ -738,7 +742,8 @@ Se ejecuta en cada PR y cada push a `main` que toque `web/`:
 1. **calidad**: lint + typecheck + unitarios.
 2. **integracion**: tests de base contra un servicio `postgis/postgis:16-3.4` real (así también
    corren los tests de concurrencia, que PGlite no reproduce).
-3. **e2e**: build de producción + Playwright. Si falla, sube el reporte como artefacto.
+Los e2e de Katalon no corren en el CI (el Runtime Engine de Katalon necesita licencia): se corren
+desde Katalon Studio contra `npm run e2e:servidor` antes de cada entrega.
 
 ### Git
 

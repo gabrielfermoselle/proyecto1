@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Buscador de fleteros: con una solicitud de referencia muestra el precio estimado y ordena por precio. Un monto por tarjeta: el precio estimado de cada fletero, de menor a mayor.</description>
+   <name>E06_Buscador_con_precio_estimado_ordenado</name>
+   <tag>e2e</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>bc5889ee-6da3-4657-a4d5-91e1df6260ee</testCaseGuid>
+</TestCaseEntity>

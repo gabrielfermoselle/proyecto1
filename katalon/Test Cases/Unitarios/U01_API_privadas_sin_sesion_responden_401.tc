@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Las API privadas responden 401 sin sesión, con un mensaje claro y sin guardarse en caché.</description>
+   <name>U01_API_privadas_sin_sesion_responden_401</name>
+   <tag>unitarios</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>d4f617b5-0aea-44d3-9cb3-35111466d9ab</testCaseGuid>
+</TestCaseEntity>

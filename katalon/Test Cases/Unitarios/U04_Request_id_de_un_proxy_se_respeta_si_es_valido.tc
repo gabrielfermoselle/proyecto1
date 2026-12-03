@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Un x-request-id válido que llega de un proxy se respeta; uno que podría ensuciar los logs se reemplaza.</description>
+   <name>U04_Request_id_de_un_proxy_se_respeta_si_es_valido</name>
+   <tag>unitarios</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>d632a9fa-c3b8-40f1-86a3-e6e607c6b419</testCaseGuid>
+</TestCaseEntity>

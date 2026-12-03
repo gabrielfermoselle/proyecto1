@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Sin sesión, un área privada redirige al login (307) recordando a dónde se quería ir.</description>
+   <name>U05_Area_privada_sin_sesion_redirige_al_login</name>
+   <tag>unitarios</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>5fa1e53d-fa30-4bc8-a67f-f41823441c14</testCaseGuid>
+</TestCaseEntity>

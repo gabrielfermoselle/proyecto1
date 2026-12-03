@@ -31,5 +31,5 @@ npm run db:seed                # BORRA la base y carga los datos de demo
 npm run dev                    # http://localhost:3000
 ```
 
-Los scripts de la raíz (`dev`, `build`, `test`, `test:e2e`, `lint`, `typecheck`, `db:*`) son
+Los scripts de la raíz (`dev`, `build`, `test`, `test:ui`, `e2e:servidor`, `lint`, `typecheck`, `db:*`) son
 atajos a los de `web/`: también se pueden correr desde adentro de `web/`.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Cerrar sesión pide confirmación: &quot;Volver&quot; deja todo como estaba y confirmar vuelve a pedir el login.</description>
+   <name>E05_Cerrar_sesion_pide_confirmacion</name>
+   <tag>e2e</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>16debcbc-5874-4f6a-8c5b-b6768ba2bca3</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Project>
+   <description>Tests e2e y unitarios cortos de Fletes Tucumán (app en ../web).</description>
+   <name>FletesTucuman</name>
+   <tag></tag>
+   <UUID>2e5fb961-cc33-4ecc-9778-c161aacc3951</UUID>
+   <migratedVersion>5.9.0</migratedVersion>
+   <pageLoadTimeout>60</pageLoadTimeout>
+   <sourceContent>
+      <sourceFolderList>
+         <sourceFolderConfiguration>
+            <url>Include/scripts/groovy</url>
+         </sourceFolderConfiguration>
+      </sourceFolderList>
+      <systemFolderList>
+         <systemFolderConfiguration>
+            <url>Include/scripts/groovy</url>
+         </systemFolderConfiguration>
+      </systemFolderList>
+   </sourceContent>
+   <type>WEBUI</type>
+</Project>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>El registro valida en el formulario una contraseña de menos de 8 caracteres, sin crear la cuenta.</description>
+   <name>U08_Registro_rechaza_una_contrasena_corta</name>
+   <tag>unitarios</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>45f5cdd1-a322-4a30-b25c-e7433655e637</testCaseGuid>
+</TestCaseEntity>

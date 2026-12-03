@@ -1,5 +1,5 @@
 // Tests de integración contra Postgres + PostgREST. La app entra por el cliente de Supabase.
-import { aplicarSql } from "./sql";
+import { aplicarSql, vaciarBase } from "./sql";
 import { publicarSupabaseDePrueba } from "./puente-supabase";
 
 const SECRETO_TEST = "secreto-de-test-con-mas-de-32-caracteres";
@@ -20,6 +20,7 @@ export default async function setup() {
     throw new Error("Los tests de integración necesitan TEST_DATABASE_URL y POSTGREST_URL.");
   }
   afirmarBaseDePrueba(url);
+  await vaciarBase(url);
   await aplicarSql(url);
   Object.assign(process.env, {
     DATABASE_URL: url,

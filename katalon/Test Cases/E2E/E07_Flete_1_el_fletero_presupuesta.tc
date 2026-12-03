@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Ciclo del flete, paso 1: Carlos (fletero) ve el pedido de Florencia cerca suyo y presupuesta. Los pasos 1 a 4 van en orden y necesitan la base recién cargada con el seed de demo. La dirección exacta no se muestra hasta que acepten el presupuesto. El texto del botón incluye el monto: si ya dice 23.500, la página está hidratada.</description>
+   <name>E07_Flete_1_el_fletero_presupuesta</name>
+   <tag>e2e</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>da9be14e-59ea-4306-9bd9-a7844942a849</testCaseGuid>
+</TestCaseEntity>

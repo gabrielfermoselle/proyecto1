@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>El pedido nuevo no avanza sin elegir el tipo de flete, y avanza al elegirlo.</description>
+   <name>U10_Pedido_nuevo_exige_elegir_el_tipo</name>
+   <tag>unitarios</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>0b6a1b95-25c4-44d3-be19-cb63a29e1213</testCaseGuid>
+</TestCaseEntity>

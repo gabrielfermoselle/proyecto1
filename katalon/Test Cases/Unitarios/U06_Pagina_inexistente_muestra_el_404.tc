@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Una dirección que no existe responde 404 y muestra una página con un enlace al inicio.</description>
+   <name>U06_Pagina_inexistente_muestra_el_404</name>
+   <tag>unitarios</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>748a5dfd-a8c0-48bf-b449-26ce019f9611</testCaseGuid>
+</TestCaseEntity>

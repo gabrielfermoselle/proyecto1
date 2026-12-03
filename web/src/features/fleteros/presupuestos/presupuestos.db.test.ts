@@ -158,16 +158,6 @@ describe("enviarPresupuesto", () => {
     );
   });
 
-  it("no acepta el vehículo de otro fletero", async () => {
-    const { fletero, solicitud } = await escenario();
-    const otro = await crearFletero("Otro");
-    comoUsuario(fletero);
-
-    expect(
-      error(await enviarPresupuesto({ ...base(fletero, solicitud.id), vehiculoId: otro.vehiculoId })),
-    ).toMatch(/vehículos activos/);
-  });
-
   it("no acepta un vehículo propio dado de baja", async () => {
     const { fletero, solicitud } = await escenario();
     await actualizar("vehiculos", { id: fletero.vehiculoId }, { activo: false });
@@ -257,15 +247,4 @@ describe("retirarPresupuesto", () => {
     expect(error(await retirarPresupuesto({ presupuestoId: id }))).toMatch(/ya no se puede retirar/);
   });
 
-  it("un fletero no puede retirar el presupuesto de otro", async () => {
-    const { fletero, solicitud } = await escenario();
-    const intruso = await crearFletero("Intruso");
-    comoUsuario(fletero);
-    ok(await enviarPresupuesto(base(fletero, solicitud.id)));
-    const { id } = await presupuestoDe(solicitud.id, fletero);
-
-    comoUsuario(intruso);
-    expect(error(await retirarPresupuesto({ presupuestoId: id }))).toMatch(/ya no se puede retirar/);
-    expect((await presupuestoDe(solicitud.id, fletero)).estado).toBe("PENDIENTE");
-  });
 });

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Ciclo del flete, paso 3: al aceptar se abre el chat; la cliente escribe y el fletero responde.</description>
+   <name>E09_Flete_3_cliente_y_fletero_se_escriben</name>
+   <tag>e2e</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>73aecac6-6b31-4f3d-9b6a-e712570b6dac</testCaseGuid>
+</TestCaseEntity>

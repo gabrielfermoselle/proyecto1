@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Alta de un cliente por la interfaz: completa el formulario y entra a &quot;Mis pedidos&quot;. La app permite 5 cuentas por hora desde la misma conexión y la suite crea dos por corrida: reiniciar `npm run e2e:servidor` pone el contador en cero.</description>
+   <name>E01_Un_cliente_se_registra_y_entra_a_su_panel</name>
+   <tag>e2e</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>7f8d434d-fb84-443b-8650-9000895a8e18</testCaseGuid>
+</TestCaseEntity>

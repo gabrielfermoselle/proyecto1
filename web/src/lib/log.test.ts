@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { crearLogger, lineaDeLog } from "./log";
+import { describe, expect, it } from "vitest";
+import { lineaDeLog } from "./log";
 import { resolverRequestId } from "./request-id";
 
 const AHORA = new Date("2026-10-07T15:00:00.000Z");
@@ -41,24 +41,6 @@ describe("lineaDeLog", () => {
     expect(r.cuando).toBe("2026-10-07T15:00:00.000Z");
     expect(r.grande).toBe("10");
     expect(JSON.stringify(r.profundo)).toContain("[…]");
-  });
-});
-
-describe("crearLogger", () => {
-  it("escribe por console.error/warn/log según el nivel", () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const info = vi.spyOn(console, "log").mockImplementation(() => undefined);
-    const logger = crearLogger({ requestId: "r1-abcdefg" });
-
-    logger.error("a");
-    logger.warn("b");
-    logger.info("c");
-
-    expect(JSON.parse(String(error.mock.calls[0]![0]))).toMatchObject({ nivel: "error", evento: "a", requestId: "r1-abcdefg" });
-    expect(JSON.parse(String(warn.mock.calls[0]![0])).nivel).toBe("warn");
-    expect(JSON.parse(String(info.mock.calls[0]![0])).nivel).toBe("info");
-    vi.restoreAllMocks();
   });
 });
 

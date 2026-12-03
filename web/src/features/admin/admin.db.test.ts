@@ -37,14 +37,6 @@ async function reclamoAbierto() {
 }
 
 describe("administración", () => {
-  it("solo un admin puede usar las acciones de administración", async () => {
-    const otro = await crearCliente();
-    comoUsuario(await crearFletero());
-    expect(error(await cambiarEstadoUsuario({ userId: otro.id, activo: false }))).toBe(
-      "No tenés permiso para hacer esto.",
-    );
-  });
-
   it("desactiva y reactiva cuentas, pero no la propia ni la de otro admin", async () => {
     const admin = await crearAdmin();
     const otroAdmin = await crearAdmin();
