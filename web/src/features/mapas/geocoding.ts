@@ -4,10 +4,18 @@
 // A OpenStreetMap le faltan muchas alturas en Tucumán. Si la calle existe pero la altura no,
 // se ofrece la calle con la altura escrita, marcada como aproximada, para que el usuario
 // ajuste el pin. Nunca se sugiere otra calle que casualmente tenga ese número.
+//
+// El servidor público de Photon se cae seguido. Si no responde, se usa Nominatim (mismos datos
+// de OpenStreetMap) durante unos minutos, adaptando sus resultados a la forma de Photon.
 
 import { CENTRO_TUCUMAN, haversineKm, REGION_SERVICIO, type Coordenadas } from "@/domain/geo";
 
 const PHOTON = "https://photon.komoot.io";
+const NOMINATIM = "https://nominatim.openstreetmap.org";
+const ESPERA_PHOTON_MS = 4000;
+const ESPERA_NOMINATIM_MS = 8000;
+const PAUSA_PHOTON_MS = 5 * 60_000;
+let photonCaidoHasta = 0;
 const BBOX = `${REGION_SERVICIO.lngMin},${REGION_SERVICIO.latMin},${REGION_SERVICIO.lngMax},${REGION_SERVICIO.latMax}`;
 const MAX_RESULTADOS = 6;
 
@@ -165,18 +173,114 @@ export function elegirResultados(features: FeaturePhoton[], texto: string): Resu
     .slice(0, MAX_RESULTADOS);
 }
 
+export interface LugarNominatim {
+  osm_id?: number;
+  lat: string;
+  lon: string;
+  category?: string;
+  name?: string;
+  address?: {
+    house_number?: string;
+    road?: string;
+    pedestrian?: string;
+    suburb?: string;
+    quarter?: string;
+    neighbourhood?: string;
+    city?: string;
+    town?: string;
+    village?: string;
+    state_district?: string;
+    state?: string;
+  };
+}
+
+/** Lleva un lugar de Nominatim a la forma de Photon, para filtrarlo y mostrarlo igual. */
+export function desdeNominatim(lugar: LugarNominatim): FeaturePhoton {
+  const a = lugar.address ?? {};
+  const calle = a.road ?? a.pedestrian;
+  const tipo = a.house_number ? "house" : lugar.category === "highway" ? "street" : undefined;
+  const props = {
+    osm_id: lugar.osm_id,
+    type: tipo,
+    name: tipo === "street" ? lugar.name || calle : lugar.name,
+    street: tipo === "street" ? undefined : calle,
+    housenumber: a.house_number,
+    district: a.suburb ?? a.quarter ?? a.neighbourhood,
+    city: a.city ?? a.town ?? a.village,
+    county: a.state_district,
+    state: a.state,
+  };
+  return {
+    geometry: { coordinates: [Number(lugar.lon), Number(lugar.lat)] },
+    properties: Object.fromEntries(
+      Object.entries(props).filter(([, v]) => v !== undefined && v !== ""),
+    ) as Propiedades,
+  };
+}
+
+/** `fetch` que se corta a los `ms`, o antes si quien llama cancela. */
+async function pedir(url: string, ms: number, signal?: AbortSignal): Promise<Response> {
+  const controlador = new AbortController();
+  const cortar = () => controlador.abort();
+  const reloj = setTimeout(cortar, ms);
+  signal?.addEventListener("abort", cortar, { once: true });
+  try {
+    return await fetch(url, { signal: controlador.signal });
+  } finally {
+    clearTimeout(reloj);
+    signal?.removeEventListener("abort", cortar);
+  }
+}
+
+async function conRespaldo<T>(
+  photon: () => Promise<T>,
+  nominatim: () => Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (Date.now() >= photonCaidoHasta) {
+    try {
+      return await photon();
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      photonCaidoHasta = Date.now() + PAUSA_PHOTON_MS;
+    }
+  }
+  return nominatim();
+}
+
 async function consultar(texto: string, signal?: AbortSignal): Promise<FeaturePhoton[]> {
-  const params = new URLSearchParams({
-    q: texto,
-    limit: "15",
-    bbox: BBOX,
-    lat: String(CENTRO_TUCUMAN.lat),
-    lon: String(CENTRO_TUCUMAN.lng),
-  });
-  const respuesta = await fetch(`${PHOTON}/api/?${params}`, signal ? { signal } : {});
-  if (!respuesta.ok) throw new Error("No pudimos buscar direcciones en este momento.");
-  const json = (await respuesta.json()) as { features: FeaturePhoton[] };
-  return json.features;
+  const error = new Error("No pudimos buscar direcciones en este momento.");
+  return conRespaldo(
+    async () => {
+      const params = new URLSearchParams({
+        q: texto,
+        limit: "15",
+        bbox: BBOX,
+        lat: String(CENTRO_TUCUMAN.lat),
+        lon: String(CENTRO_TUCUMAN.lng),
+      });
+      const respuesta = await pedir(`${PHOTON}/api/?${params}`, ESPERA_PHOTON_MS, signal);
+      if (!respuesta.ok) throw error;
+      const json = (await respuesta.json()) as { features: FeaturePhoton[] };
+      return json.features;
+    },
+    async () => {
+      const params = new URLSearchParams({
+        q: texto,
+        format: "jsonv2",
+        addressdetails: "1",
+        limit: "15",
+        countrycodes: "ar",
+        viewbox: BBOX,
+        bounded: "1",
+        "accept-language": "es",
+      });
+      const respuesta = await pedir(`${NOMINATIM}/search?${params}`, ESPERA_NOMINATIM_MS, signal);
+      if (!respuesta.ok) throw error;
+      return ((await respuesta.json()) as LugarNominatim[]).map(desdeNominatim);
+    },
+    signal,
+  );
 }
 
 export async function buscarDirecciones(texto: string, signal?: AbortSignal): Promise<ResultadoDireccion[]> {
@@ -193,10 +297,28 @@ export async function direccionDePunto(
   { lat, lng }: Coordenadas,
   signal?: AbortSignal,
 ): Promise<string | null> {
-  const params = new URLSearchParams({ lat: String(lat), lon: String(lng), limit: "1" });
-  const respuesta = await fetch(`${PHOTON}/reverse?${params}`, signal ? { signal } : {});
-  if (!respuesta.ok) return null;
-  const json = (await respuesta.json()) as { features: FeaturePhoton[] };
-  const primera = json.features[0];
+  const primera = await conRespaldo(
+    async () => {
+      const params = new URLSearchParams({ lat: String(lat), lon: String(lng), limit: "1" });
+      const respuesta = await pedir(`${PHOTON}/reverse?${params}`, ESPERA_PHOTON_MS, signal);
+      if (!respuesta.ok) throw new Error("Photon no respondió");
+      const json = (await respuesta.json()) as { features: FeaturePhoton[] };
+      return json.features[0];
+    },
+    async () => {
+      const params = new URLSearchParams({
+        lat: String(lat),
+        lon: String(lng),
+        format: "jsonv2",
+        addressdetails: "1",
+        "accept-language": "es",
+      });
+      const respuesta = await pedir(`${NOMINATIM}/reverse?${params}`, ESPERA_NOMINATIM_MS, signal);
+      if (!respuesta.ok) return undefined;
+      const lugar = (await respuesta.json()) as LugarNominatim | { error: string };
+      return "lat" in lugar ? desdeNominatim(lugar) : undefined;
+    },
+    signal,
+  );
   return primera ? etiqueta(primera.properties) || null : null;
 }

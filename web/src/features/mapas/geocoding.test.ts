@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { elegirResultados, partesConsulta, type FeaturePhoton } from "./geocoding";
+import {
+  desdeNominatim,
+  elegirResultados,
+  partesConsulta,
+  type FeaturePhoton,
+  type LugarNominatim,
+} from "./geocoding";
 
 const TUCUMAN = { city: "San Miguel de Tucumán", state: "Tucumán" };
 
@@ -88,5 +94,40 @@ describe("elegirResultados", () => {
       calle("Las Piedras", { city: "Catamarca", state: "Catamarca" }),
     ];
     expect(direcciones(features, "Las Piedras")).toEqual([["Las Piedras, San Miguel de Tucumán", false]]);
+  });
+});
+
+describe("desdeNominatim", () => {
+  const lugar = (extra: Partial<LugarNominatim>): LugarNominatim => ({ lat: "-26.84", lon: "-65.2", ...extra });
+
+  it("una casa queda con calle y altura, y pasa el mismo filtro que Photon", () => {
+    const casaNominatim = lugar({
+      category: "place",
+      name: "",
+      address: {
+        house_number: "420",
+        road: "Avenida General Roca",
+        quarter: "Villa Alem",
+        city: "San Miguel de Tucumán",
+        state: "Tucumán",
+      },
+    });
+    const otraProvincia = lugar({
+      address: { house_number: "420", road: "Avenida Roca Sur", city: "Santiago del Estero", state: "Santiago del Estero" },
+    });
+    expect(direcciones([casaNominatim, otraProvincia].map(desdeNominatim), "Av Roca 420")).toEqual([
+      ["Avenida General Roca 420, Villa Alem, San Miguel de Tucumán", false],
+    ]);
+  });
+
+  it("una calle sin la altura buscada se ofrece como aproximada", () => {
+    const calleNominatim = lugar({
+      category: "highway",
+      name: "Avenida Roca",
+      address: { road: "Avenida Roca", town: "Monteros", state: "Tucumán" },
+    });
+    expect(direcciones([desdeNominatim(calleNominatim)], "Avenida Roca 99")).toEqual([
+      ["Avenida Roca 99, Monteros", true],
+    ]);
   });
 });
